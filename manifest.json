@@ -1,11 +1,34 @@
 {
   "$schema": "https://raw.githubusercontent.com/ShokoAnime/ShokoServer/master/Shoko.BuildTools/manifest.schema.json",
   "id": "534cbed0-df97-4085-8916-912ba52e08f0",
-  "type": "package",
   "name": "Cazzar Renamer",
-  "overview": "This is a stub manifest, not the published one. The published manifest lives on this repository's `metadata` branch, at `manifest.json`. CI pulls that file over this one before it builds.",
+  "overview": "Cazzar\u0027s custom renamer for Shoko.",
   "authors": "Cazzar",
   "repository_url": "https://github.com/Cazzar/CustomShokoRenamer",
-  "tags": ["renamer"],
-  "releases": []
+  "tags": [
+    "relocator",
+    "renamer"
+  ],
+  "is_meta": false,
+  "releases": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "released_at": "2026-11-30T10:10:39.1850885Z",
+      "channel": "Stable",
+      "is_meta": false,
+      "dependencies": [],
+      "archives": [
+        {
+          "runtime": "any",
+          "abstraction": "6.0.0",
+          "url": "https://github.com/Cazzar/CustomShokoRenamer/releases/download/v1.0.0/CazzarRenamer-v1.0.0-any.zip",
+          "checksum": "sha256:3b272b5277cbb66ec1ee1a7873dd5eaa357402265dded18497ad0c393cb5fcf1",
+          "packed_size": 18969,
+          "unpacked_size": 35390
+        }
+      ]
+    }
+  ],
+  "type": "package"
 }
