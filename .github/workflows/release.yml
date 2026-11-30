@@ -47,11 +47,15 @@ jobs:
       - name: Install the build tool
         run: dotnet tool update --local shoko.buildtools
 
+      # GitHub pre-releases go out on the Dev channel, full releases on Stable.
+      # shoko-build only accepts Stable, Dev or Debug.
       - name: Build and package
+        env:
+          CHANNEL: ${{ github.event.release.prerelease && 'Dev' || 'Stable' }}
         run: |
           dotnet shoko-build \
             --configuration Release \
-            --channel Stable \
+            --channel "${CHANNEL}" \
             --tag "${{ github.event.release.tag_name }}" \
             --release-notes-path "${RUNNER_TEMP}/release-notes.md" \
             --manifest "${GITHUB_WORKSPACE}/${MANIFEST_PATH}" \
