@@ -4,7 +4,6 @@
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Renamer.Cazzar</RootNamespace>
     <AssemblyName>Renamer.Cazzar</AssemblyName>
-    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <PropertyGroup>
@@ -14,19 +13,17 @@
     <Copyright>Copyright © Cazzar</Copyright>
     <Version>1.0.0</Version>
     <RepositoryUrl>https://github.com/Cazzar/CustomShokoRenamer</RepositoryUrl>
-    <PackageProjectUrl>https://github.com/Cazzar/CustomShokoRenamer</PackageProjectUrl>
-    <PackageTags>shoko,renamer,plugin</PackageTags>
+    <!-- Plugin identity for Shoko.BuildTools; must agree with manifest.json and CazzarPlugin.ID. -->
+    <PluginID>534cbed0-df97-4085-8916-912ba52e08f0</PluginID>
+    <PluginName>Cazzar Renamer</PluginName>
+    <PluginOverview>Cazzar's custom renamer for Shoko.</PluginOverview>
   </PropertyGroup>
-  <ItemGroup>
-    <!-- Shoko reads these off AssemblyMetadataAttribute to populate the plugin list.
-         RepositoryUrl is emitted by the SDK on its own, so it is not repeated here. -->
-    <AssemblyMetadata Include="PackageProjectUrl" Value="$(PackageProjectUrl)" />
-    <AssemblyMetadata Include="PackageTags" Value="$(PackageTags)" />
-  </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Shoko.Abstractions" Version="6.0.0" />
+    <PackageReference Include="Shoko.Abstractions" Version="6.0.0" ExcludeAssets="runtime" />
+    <PackageReference Include="Shoko.BuildTools.Targets" Version="0.8.1" PrivateAssets="All" ExcludeAssets="runtime" />
+    <PackageReference Include="Shoko.BuildTools.Analyzers" Version="0.2.1" PrivateAssets="All" />
   </ItemGroup>
 </Project>

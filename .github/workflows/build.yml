@@ -1,4 +1,4 @@
-name: Build CLI
+name: Build
 
 on:
   push:
@@ -10,19 +10,26 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        dotnet: [ '10.x' ]
-
     steps:
       - uses: actions/checkout@v7
       - name: Setup dotnet
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: ${{ matrix.dotnet }}
-      - run: dotnet restore CustomRenamer.csproj
-      - run: dotnet publish -c Release CustomRenamer.csproj
+          global-json-file: global.json
+      - run: dotnet tool restore
+      # Same packaging as a release, so the CI artifact is an installable plugin
+      # zip. The manifest it writes is a throwaway copy; only the release
+      # workflow publishes one.
+      - run: |
+          cp manifest.json "${RUNNER_TEMP}/manifest.json"
+          dotnet shoko-build \
+            --configuration Release \
+            --channel Dev \
+            --tag "ci-${{ github.run_number }}" \
+            --manifest "${RUNNER_TEMP}/manifest.json" \
+            --output "dist/{name}-{tag}-{runtime}.zip" \
+            --url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
       - uses: actions/upload-artifact@v7
         with:
           name: Renamer.Cazzar
-          path: bin/Release/net10.0/Renamer.Cazzar*
+          path: dist/*.zip

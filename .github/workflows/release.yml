@@ -1,0 +1,83 @@
+name: Release Build
+
+# Fires when a GitHub release is published: builds the plugin at the release
+# tag with shoko-build, uploads the archive to the release, and adds the
+# release entry to the live manifest on the `metadata` branch.
+#
+# Users add this URL as a repository in Shoko (Settings > Plugin Management):
+#   https://raw.githubusercontent.com/Cazzar/CustomShokoRenamer/metadata/manifest.json
+
+on:
+  release:
+    types: [published]
+
+env:
+  METADATA_BRANCH: metadata
+  MANIFEST_PATH: manifest.json
+  ASSET_BASE_URL: ${{ github.server_url }}/${{ github.repository }}/releases/download
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # Pull the live manifest over the stub. No fallback: the metadata branch
+      # must be seeded by hand once, so a first run without it fails here.
+      - name: Fetch the live manifest
+        run: |
+          git fetch --no-tags origin "+refs/heads/${METADATA_BRANCH}:refs/remotes/origin/${METADATA_BRANCH}"
+          git show "origin/${METADATA_BRANCH}:${MANIFEST_PATH}" > "${MANIFEST_PATH}"
+
+      # Passed through the environment so markdown in the notes can't be
+      # interpreted by the shell.
+      - name: Read the release notes
+        env:
+          RELEASE_BODY: ${{ github.event.release.body }}
+        run: printf '%s' "${RELEASE_BODY}" > "${RUNNER_TEMP}/release-notes.md"
+
+      - name: Install the build tool
+        run: dotnet tool update --local shoko.buildtools
+
+      - name: Build and package
+        run: |
+          dotnet shoko-build \
+            --configuration Release \
+            --channel Stable \
+            --tag "${{ github.event.release.tag_name }}" \
+            --release-notes-path "${RUNNER_TEMP}/release-notes.md" \
+            --manifest "${GITHUB_WORKSPACE}/${MANIFEST_PATH}" \
+            --output "${GITHUB_WORKSPACE}/dist/{name}-{tag}-{runtime}.zip" \
+            --url "${ASSET_BASE_URL}/{tag}/{name}-{tag}-{runtime}.zip"
+
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" \
+            dist/*.zip \
+            --repo "${{ github.repository }}"
+
+      - name: Commit the manifest on the metadata branch
+        run: |
+          cp "${MANIFEST_PATH}" "${RUNNER_TEMP}/manifest.json"
+          git reset --hard
+          git checkout -B "${METADATA_BRANCH}" "origin/${METADATA_BRANCH}"
+          cp "${RUNNER_TEMP}/manifest.json" "${MANIFEST_PATH}"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "${MANIFEST_PATH}"
+          if git diff --cached --quiet; then
+            echo "Manifest unchanged; nothing to commit."
+          else
+            git commit -m "ci: update manifest for ${{ github.event.release.tag_name }}"
+            git push origin "${METADATA_BRANCH}"
+          fi
