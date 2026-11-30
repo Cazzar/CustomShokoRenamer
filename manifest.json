@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ShokoAnime/ShokoServer/master/Shoko.BuildTools/manifest.schema.json",
+  "id": "534cbed0-df97-4085-8916-912ba52e08f0",
+  "type": "package",
+  "name": "Cazzar Renamer",
+  "overview": "This is a stub manifest, not the published one. The published manifest lives on this repository's `metadata` branch, at `manifest.json`. CI pulls that file over this one before it builds.",
+  "authors": "Cazzar",
+  "repository_url": "https://github.com/Cazzar/CustomShokoRenamer",
+  "tags": ["renamer"],
+  "releases": []
+}
